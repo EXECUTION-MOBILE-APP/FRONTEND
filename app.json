@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Tesco Execution",
+    "slug": "tesco-execution-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "tescoexec",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1e1b4b"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tescostructures.execution"
+    },
+    "android": {
+      "package": "com.tescostructures.execution",
+      "adaptiveIcon": {
+        "backgroundColor": "#1e1b4b"
+      },
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
+    },
+    "extra": {
+      "apiUrl": "https://backend-kygc.onrender.com"
+    }
+  }
+}
