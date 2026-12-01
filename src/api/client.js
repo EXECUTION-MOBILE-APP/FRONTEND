@@ -6,7 +6,7 @@ import Constants from 'expo-constants';
 
 const BASE = String(
   (Constants.expoConfig && Constants.expoConfig.extra && Constants.expoConfig.extra.apiUrl) ||
-    'https://execution.tescomanagement.com'
+    'https://backend-d1by.onrender.com'
 ).replace(/\/$/, '');
 
 const TOKEN_KEY = 'ep_token';
