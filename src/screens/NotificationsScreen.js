@@ -23,11 +23,11 @@ const ago = (d) => {
 
 export default function NotificationsScreen({ navigation }) {
   const { data, loading, error, refreshing, refresh, reload, setData } = useApi(() => NotificationsAPI.list(), []);
-  const list = Array.isArray(data) ? data : (data?.notifications || []);
+  const list = Array.isArray(data) ? data : (data?.items || data?.notifications || []);
   const unread = list.filter((n) => !n.read).length;
 
   const open = async (n) => {
-    if (!n.read) { try { await NotificationsAPI.read(n.id || n._id); setData((prev) => (Array.isArray(prev) ? prev : prev?.notifications || []).map((x) => ((x.id || x._id) === (n.id || n._id) ? { ...x, read: true } : x))); } catch { /* ignore */ } }
+    if (!n.read) { try { await NotificationsAPI.read(n.id || n._id); setData((prev) => { const arr = Array.isArray(prev) ? prev : (prev?.items || prev?.notifications || []); const mapped = arr.map((x) => ((x.id || x._id) === (n.id || n._id) ? { ...x, read: true } : x)); return Array.isArray(prev) ? mapped : { ...prev, items: mapped }; }); } catch { /* ignore */ } }
     const pid = n.projectId || n.data?.projectId;
     if (pid) navigation.navigate('ProjectDetail', { id: pid, name: n.projectName || 'Project' });
   };

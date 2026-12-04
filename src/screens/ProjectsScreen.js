@@ -44,7 +44,7 @@ export default function ProjectsScreen({ navigation }) {
         {q ? <TouchableOpacity onPress={() => setQ('')}><Ionicons name="close-circle" size={18} color={colors.muted} /></TouchableOpacity> : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll} contentContainerStyle={styles.chips}>
+      <View style={styles.chips}>
         {FILTERS.map((f) => {
           const on = filter === f;
           return (
@@ -53,7 +53,7 @@ export default function ProjectsScreen({ navigation }) {
             </TouchableOpacity>
           );
         })}
-      </ScrollView>
+      </View>
 
       <RefreshScroll refreshing={refreshing} onRefresh={refresh} contentStyle={{ paddingTop: 6 }}>
         {list.length === 0 ? (
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   searchWrap: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.card, margin: 16, marginBottom: 8, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line },
   search: { flex: 1, paddingVertical: 11, fontSize: 15, color: colors.text },
   chipsScroll: { flexGrow: 0, flexShrink: 0, maxHeight: 44, marginBottom: 2 },
-  chips: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, gap: 8, marginBottom: 4 },
   chip: { height: 34, paddingHorizontal: 15, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   chipOn: { backgroundColor: colors.navy, borderColor: colors.navy },
   chipText: { fontSize: 12.5, fontWeight: '700', color: colors.text },

@@ -1,5 +1,6 @@
 // Raise a Material Request — same fields as the web form.
 import React, { useMemo, useState, useLayoutEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useApi } from '../hooks';
 import { ProjectsAPI, MaterialsAPI } from '../api/endpoints';
@@ -8,6 +9,7 @@ import { MATERIAL_CATEGORIES } from '../constants';
 import { radius } from '../theme';
 
 export default function NewMaterialScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const preProject = route.params?.projectId;
   const { data: projects, loading } = useApi(() => ProjectsAPI.list(), []);
   const list = useMemo(() => (Array.isArray(projects) ? projects : []), [projects]);
@@ -41,7 +43,7 @@ export default function NewMaterialScreen({ route, navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Project" required>
             <View style={styles.pickWrap}>

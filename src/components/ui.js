@@ -2,8 +2,9 @@
 // 16px white cards with soft shadow, indigo #4338CA primary, clean light-bordered inputs,
 // pill badges and chips. Every screen composes these, so the Figma look stays consistent.
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, RefreshControl } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet, ScrollView, RefreshControl, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, shadow, shadowMd, shadowLg, statusColor } from '../theme';
 
 export function Field({ label, required, children, hint }) {
@@ -49,9 +50,61 @@ export function Chips({ options, value, onToggle, multi }) {
   );
 }
 
-export function FAB({ icon = 'add', label, onPress }) {
+// Dropdown select — a tappable field that opens a modal list. Single or multi select.
+export function Select({ value, onChange, options = [], placeholder = 'Select…', multi = false }) {
+  const [open, setOpen] = useState(false);
+  const sel = multi ? (Array.isArray(value) ? value : []) : (value ? [value] : []);
+  const pick = (o) => {
+    if (multi) { onChange(sel.includes(o) ? sel.filter((x) => x !== o) : [...sel, o]); }
+    else { onChange(o); setOpen(false); }
+  };
+  const label = multi ? (sel.length ? `${sel.length} selected` : placeholder) : (value || placeholder);
+  const empty = multi ? !sel.length : !value;
   return (
-    <TouchableOpacity style={styles.fab} onPress={onPress} activeOpacity={0.85}>
+    <>
+      <TouchableOpacity style={styles.select} activeOpacity={0.7} onPress={() => setOpen(true)}>
+        <Text style={[styles.selectText, empty && { color: colors.faint }]} numberOfLines={1}>{label}</Text>
+        <Ionicons name="chevron-down" size={18} color={colors.muted} />
+      </TouchableOpacity>
+      {multi && sel.length ? (
+        <View style={[styles.chipWrap, { marginTop: 8 }]}>
+          {sel.map((s) => (
+            <TouchableOpacity key={s} style={styles.selTag} onPress={() => pick(s)}>
+              <Text style={styles.selTagText}>{s}</Text>
+              <Ionicons name="close" size={13} color={colors.white} />
+            </TouchableOpacity>
+          ))}
+        </View>
+      ) : null}
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <TouchableOpacity style={styles.selectScrim} activeOpacity={1} onPress={() => setOpen(false)}>
+          <TouchableOpacity activeOpacity={1} style={styles.selectSheet}>
+            <View style={styles.selectHead}>
+              <Text style={styles.selectTitle}>{placeholder}</Text>
+              <TouchableOpacity onPress={() => setOpen(false)}><Text style={styles.selectDone}>{multi ? 'Done' : 'Close'}</Text></TouchableOpacity>
+            </View>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {options.length === 0 ? <Text style={[styles.muted, { padding: 16 }]}>No options available.</Text> : options.map((o) => {
+                const on = sel.includes(o);
+                return (
+                  <TouchableOpacity key={o} style={styles.selectOpt} onPress={() => pick(o)}>
+                    <Text style={[styles.selectOptText, on && { color: colors.accentDark, fontWeight: '800' }]} numberOfLines={2}>{o}</Text>
+                    {on ? <Ionicons name="checkmark" size={18} color={colors.accent} /> : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
+    </>
+  );
+}
+
+export function FAB({ icon = 'add', label, onPress }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <TouchableOpacity style={[styles.fab, { bottom: Math.max(insets.bottom, 10) + 14 }]} onPress={onPress} activeOpacity={0.85}>
       <Ionicons name={icon} size={20} color={colors.white} />
       {label ? <Text style={styles.fabText}>{label}</Text> : null}
     </TouchableOpacity>
@@ -152,10 +205,11 @@ export function KeyVal({ label, value }) {
 
 // Scroll container with pull-to-refresh, used by most list screens.
 export function RefreshScroll({ refreshing, onRefresh, children, contentStyle }) {
+  const insets = useSafeAreaInsets();
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={[{ padding: spacing.lg, paddingBottom: 40 }, contentStyle]}
+      contentContainerStyle={[{ padding: spacing.lg, paddingBottom: 40 + insets.bottom }, contentStyle]}
       refreshControl={<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} />}
     >
       {children}
@@ -201,6 +255,17 @@ const styles = StyleSheet.create({
   selChipText: { fontSize: 13, fontWeight: '700', color: colors.text2 },
   fab: { position: 'absolute', right: 18, bottom: 22, backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: 20, paddingVertical: 15, flexDirection: 'row', alignItems: 'center', gap: 8, ...shadowLg },
   fabText: { color: colors.white, fontWeight: '800', fontSize: 14, letterSpacing: 0.2 },
+  select: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: colors.line, borderRadius: radius.sm, paddingHorizontal: 14, paddingVertical: 13, backgroundColor: colors.card },
+  selectText: { flex: 1, fontSize: 15, color: colors.text, marginRight: 8 },
+  selTag: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
+  selTagText: { color: colors.white, fontSize: 12.5, fontWeight: '700' },
+  selectScrim: { flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'flex-end' },
+  selectSheet: { backgroundColor: colors.card, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 24, maxHeight: '70%' },
+  selectHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
+  selectTitle: { fontSize: 15, fontWeight: '800', color: colors.text },
+  selectDone: { fontSize: 14, fontWeight: '800', color: colors.accentDark },
+  selectOpt: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
+  selectOptText: { flex: 1, fontSize: 14.5, color: colors.text },
 });
 
 export { styles as uiStyles, colors };

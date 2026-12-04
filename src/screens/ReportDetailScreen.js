@@ -13,16 +13,18 @@ const W = Dimensions.get('window').width;
 const THUMB = (W - 16 * 2 - 10 * 2) / 3;   // 3-up grid inside 16px page padding, 10px gaps
 
 export default function ReportDetailScreen({ route, navigation }) {
-  const { id, title } = route.params || {};
+  // `seed` is the full update the project screen already loaded. We render from it so the
+  // detail always shows even when /reports/:id is restricted to another engineer (404).
+  const { id, title, report: seed } = route.params || {};
   const { data, loading, error, refreshing, refresh, reload } = useApi(() => ReportsAPI.get(id), [id]);
   const [viewer, setViewer] = useState(null);   // full-screen photo uri
 
   useLayoutEffect(() => { navigation.setOptions({ title: title || 'Daily Update' }); }, [navigation, title]);
 
-  if (loading && !data) return <View style={styles.fill}><Loader label="Loading update…" /></View>;
-  if (error && !data) return <View style={styles.fill}><ErrorView error={error} onRetry={reload} /></View>;
+  if (loading && !data && !seed) return <View style={styles.fill}><Loader label="Loading update…" /></View>;
+  if (error && !data && !seed) return <View style={styles.fill}><ErrorView error={error} onRetry={reload} /></View>;
 
-  const r = data?.report || data || {};
+  const r = data?.report || data || seed || {};
   const rid = r._id || r.id || id;
   const photos = Array.isArray(r.photos) ? r.photos : [];
   const todayActs = Array.isArray(r.todayActivities) ? r.todayActivities : [];

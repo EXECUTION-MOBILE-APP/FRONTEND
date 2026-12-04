@@ -1,5 +1,6 @@
 // "More" hub — the remaining modules, matching the web portal's sidebar.
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../auth/AuthContext';
@@ -12,13 +13,14 @@ const ITEMS = [
 ];
 
 export default function MoreScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { user, isHead, logout } = useAuth();
   const items = ITEMS.filter((i) => !i.headOnly || isHead);
   const confirmLogout = () => Alert.alert('Log out', 'Are you sure?', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log out', style: 'destructive', onPress: logout }]);
 
   const initials = String(user?.name || '?').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
-    <ScrollView style={styles.fill} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+    <ScrollView style={styles.fill} contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
       <View style={styles.headCard}>
         <View style={styles.headAvatar}><Text style={styles.headAvatarText}>{initials}</Text></View>
         <View style={{ flex: 1 }}>

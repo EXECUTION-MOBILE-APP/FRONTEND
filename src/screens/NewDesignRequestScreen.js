@@ -2,6 +2,7 @@
 // "New Design Request" form: Project Name, Client/Customer, Project Type, Priority,
 // Design Requirement, Additional Details, Due Date, Handover/Project Ref, reference files.
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
@@ -15,6 +16,7 @@ const PRIORITIES = ['Low', 'Normal', 'Medium', 'High', 'Urgent'];
 const MAX = 12 * 1024 * 1024;   // backend attachment cap
 
 export default function NewDesignRequestScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [projectName, setProjectName] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [projectType, setProjectType] = useState('PEB');
@@ -70,7 +72,7 @@ export default function NewDesignRequestScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Project Name" required><Input value={projectName} onChangeText={setProjectName} placeholder="e.g. Sree Brindaavan PEB" /></Field>
           <Field label="Client / Customer"><Input value={customerName} onChangeText={setCustomerName} placeholder="Client name" /></Field>

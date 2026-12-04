@@ -9,7 +9,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { useAuth } from '../auth/AuthContext';
 import { useApi } from '../hooks';
 import { ProjectsAPI, MaterialsAPI, UsersAPI, DesignRequestsAPI } from '../api/endpoints';
-import { getToken, api_base } from '../api/client';
+import { getToken, api_base, downloadAndOpen } from '../api/client';
 import { Card, Loader, ErrorView, Badge, Button, Field, Input, Chips, KeyVal, SectionTitle, RefreshScroll, colors } from '../components/ui';
 import { PROJECT_STATUSES, TASK_STATUSES, MATERIAL_CATEGORIES } from '../constants';
 import { radius, statusColor } from '../theme';
@@ -52,10 +52,11 @@ export default function ProjectDetailScreen({ route, navigation }) {
     catch (e) { Alert.alert('Could not send', e.message || ''); }
     finally { setSending(false); }
   };
-  const openAtt = async (a, download) => {
-    const t = await getToken();
-    const url = `${api_base}/api/projects/${id}/attachments/${a.fileId}?token=${encodeURIComponent(t || '')}${download ? '&download=1' : ''}`;
-    Linking.openURL(url).catch(() => Alert.alert('Could not open', 'Please try again.'));
+  // Download WITH the auth header, then open via the system viewer / share sheet. Opening the
+  // raw URL in the browser fails (the browser sends no bearer header), so we never do that.
+  const openAtt = async (a) => {
+    try { await downloadAndOpen(`/projects/${id}/attachments/${a.fileId}`, a.filename || a.name || 'attachment'); }
+    catch (e) { Alert.alert('Could not open', e.message || 'Please try again.'); }
   };
 
   if (loading && !data) return <View style={styles.fill}><Loader label="Loading project…" /></View>;
@@ -113,7 +114,7 @@ export default function ProjectDetailScreen({ route, navigation }) {
           {reports.length === 0 ? (
             <Card><Text style={styles.empty}>No updates submitted yet.</Text></Card>
           ) : reports.map((r) => (
-            <Card key={r.id || r._id} style={{ marginBottom: 10 }} onPress={() => navigation.navigate('ReportDetail', { id: r.id || r._id, title: p.name || name })}>
+            <Card key={r.id || r._id} style={{ marginBottom: 10 }} onPress={() => navigation.navigate('ReportDetail', { id: r.id || r._id, title: p.name || name, report: r })}>
               <View style={styles.rowBetween}>
                 <Text style={styles.updDate}>{fmt(r.reportDate || r.createdAt)}</Text>
                 {r.progressPercent != null ? <Text style={styles.updProg}>Progress {Math.round(r.progressPercent)}%</Text> : null}
@@ -157,8 +158,8 @@ export default function ProjectDetailScreen({ route, navigation }) {
                 <View key={a.fileId} style={styles.attRow}>
                   <View style={styles.attIc}><Ionicons name="document-text-outline" size={18} color={colors.accentDark} /></View>
                   <Text style={styles.attName} numberOfLines={1}>{a.filename}</Text>
-                  <TouchableOpacity style={styles.dl} onPress={() => openAtt(a, false)}><Ionicons name="eye-outline" size={15} color={colors.accentDark} /><Text style={styles.dlText}>View</Text></TouchableOpacity>
-                  <TouchableOpacity style={styles.dl} onPress={() => openAtt(a, true)}><Ionicons name="download-outline" size={15} color={colors.accentDark} /><Text style={styles.dlText}>Save</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.dl} onPress={() => openAtt(a)}><Ionicons name="eye-outline" size={15} color={colors.accentDark} /><Text style={styles.dlText}>View</Text></TouchableOpacity>
+                  <TouchableOpacity style={styles.dl} onPress={() => openAtt(a)}><Ionicons name="download-outline" size={15} color={colors.accentDark} /><Text style={styles.dlText}>Save</Text></TouchableOpacity>
                 </View>
               ))}
             </Card>
@@ -183,7 +184,7 @@ export default function ProjectDetailScreen({ route, navigation }) {
           </View>
 
           <View style={{ marginTop: 18 }}>
-            <HistorySection reports={reports} onOpen={(r) => navigation.navigate('ReportDetail', { id: r.id || r._id, title: p.name || name })} />
+            <HistorySection reports={reports} onOpen={(r) => navigation.navigate('ReportDetail', { id: r.id || r._id, title: p.name || name, report: r })} />
           </View>
         </View>
       ) : null}

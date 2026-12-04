@@ -1,19 +1,22 @@
 // Submit Daily Update — mirrors the web portal: pick a site, choose today's & tomorrow's work
 // activities (the fixed list), progress, status, material need, remarks, and attach site photos.
 import React, { useMemo, useState, useLayoutEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useApi } from '../hooks';
 import { ProjectsAPI, ReportsAPI } from '../api/endpoints';
-import { Card, Button, Field, Input, Chips, Loader, colors } from '../components/ui';
+import { Card, Button, Field, Input, Chips, Select, Loader, colors } from '../components/ui';
 import { WORK_ACTIVITIES, PROJECT_STATUSES, MATERIAL_CATEGORIES, MATERIAL_STATUSES } from '../constants';
 import { radius } from '../theme';
 
 export default function SubmitUpdateScreen({ route, navigation }) {
+  const insets = useSafeAreaInsets();
   const preProject = route.params?.projectId;
   const { data: projects, loading } = useApi(() => ProjectsAPI.list(), []);
   const list = useMemo(() => (Array.isArray(projects) ? projects.filter((p) => p.status !== 'Completed') : []), [projects]);
+  const siteNames = useMemo(() => list.map((p) => p.name), [list]);
 
   const [projectId, setProjectId] = useState(preProject || '');
   const [today, setToday] = useState([]);
@@ -80,22 +83,21 @@ export default function SubmitUpdateScreen({ route, navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Site / Project" required>
-            <View style={styles.pickWrap}>
-              {list.length === 0 ? <Text style={styles.muted}>No active sites assigned.</Text> : list.map((p) => (
-                <TouchableOpacity key={p.id} onPress={() => setProjectId(p.id)} style={[styles.pick, projectId === p.id && styles.pickOn]}>
-                  <Text style={[styles.pickText, projectId === p.id && { color: colors.white }]} numberOfLines={1}>{p.name}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+            <Select
+              options={siteNames}
+              value={(list.find((p) => p.id === projectId) || {}).name || ''}
+              onChange={(nm) => setProjectId((list.find((p) => p.name === nm) || {}).id || '')}
+              placeholder={list.length ? 'Select a site' : 'No active sites assigned'}
+            />
           </Field>
         </Card>
 
         <Card style={{ marginTop: 14 }}>
           <Field label="Today's work" hint="Choose all that apply">
-            <Chips options={WORK_ACTIVITIES} value={today} onToggle={(v) => toggle(today, setToday, v)} multi />
+            <Select options={WORK_ACTIVITIES} value={today} onChange={setToday} placeholder="Select today's work" multi />
           </Field>
           <Field label="Today's progress / notes">
             <Input value={todayProgress} onChangeText={setTodayProgress} placeholder="What was done on site today" multiline />
@@ -107,7 +109,7 @@ export default function SubmitUpdateScreen({ route, navigation }) {
 
         <Card style={{ marginTop: 14 }}>
           <Field label="Tomorrow's plan">
-            <Chips options={WORK_ACTIVITIES} value={tomorrow} onToggle={(v) => toggle(tomorrow, setTomorrow, v)} multi />
+            <Select options={WORK_ACTIVITIES} value={tomorrow} onChange={setTomorrow} placeholder="Select tomorrow's work" multi />
           </Field>
           <Field label="Tomorrow's notes">
             <Input value={tomorrowPlan} onChangeText={setTomorrowPlan} placeholder="Plan for tomorrow" multiline />
@@ -116,7 +118,7 @@ export default function SubmitUpdateScreen({ route, navigation }) {
 
         <Card style={{ marginTop: 14 }}>
           <Field label="Project status (optional)">
-            <Chips options={PROJECT_STATUSES} value={status} onToggle={(v) => setStatus(status === v ? '' : v)} />
+            <Select options={PROJECT_STATUSES} value={status} onChange={setStatus} placeholder="Select status" />
           </Field>
           <TouchableOpacity style={styles.toggleRow} onPress={() => setMatReq((v) => !v)}>
             <Ionicons name={matReq ? 'checkbox' : 'square-outline'} size={22} color={matReq ? colors.accent : colors.muted} />
@@ -128,10 +130,10 @@ export default function SubmitUpdateScreen({ route, navigation }) {
                 <Input value={material} onChangeText={setMaterial} placeholder="e.g. 20 sheets, cement bags…" />
               </Field>
               <Field label="Category">
-                <Chips options={MATERIAL_CATEGORIES} value={matCat} onToggle={(v) => setMatCat(matCat === v ? '' : v)} />
+                <Select options={MATERIAL_CATEGORIES} value={matCat} onChange={setMatCat} placeholder="Select category" />
               </Field>
               <Field label="Material status">
-                <Chips options={MATERIAL_STATUSES} value={matStatus} onToggle={(v) => setMatStatus(v)} />
+                <Select options={MATERIAL_STATUSES} value={matStatus} onChange={setMatStatus} placeholder="Select status" />
               </Field>
             </>
           ) : null}

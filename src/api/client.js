@@ -3,6 +3,8 @@
 // and sent as a Bearer header. Nothing is hard-coded per-user; everything is fetched live.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 
 const BASE = String(
   (Constants.expoConfig && Constants.expoConfig.extra && Constants.expoConfig.extra.apiUrl) ||
@@ -97,6 +99,20 @@ export function photoUrl(reportId, photoId, { download = false } = {}) {
 export function boqUrl(materialId, fileId, { download = false } = {}) {
   const base = `${BASE}/api/materials/${materialId}/boq/${fileId}`;
   return memToken ? `${base}?token=${encodeURIComponent(memToken)}${download ? '&download=1' : ''}` : base;
+}
+
+// Download a protected file (project attachment, BOQ, photo) WITH the bearer header, then open
+// it via the system viewer / share sheet. Opening the raw URL in the browser fails because the
+// browser sends no auth header — this is the reliable way to view/save attachments on a device.
+// `path` is relative to /api, e.g. `/projects/<id>/attachments/<fileId>`.
+export async function downloadAndOpen(path, name) {
+  const t = await getToken();
+  const safe = String(name || 'file').replace(/[^\w.\-]+/g, '_');
+  const target = `${FileSystem.cacheDirectory}${Date.now()}_${safe}`;
+  const res = await FileSystem.downloadAsync(`${BASE}/api${path}`, target, { headers: t ? { Authorization: `Bearer ${t}` } : {} });
+  if (!res || res.status >= 400) throw new ApiError(`Could not download the file (${res ? res.status : 'no response'}).`, res ? res.status : 0);
+  if (await Sharing.isAvailableAsync()) { await Sharing.shareAsync(res.uri); return res.uri; }
+  throw new ApiError('Sharing is not available on this device.', 0);
 }
 
 export class ApiError extends Error {

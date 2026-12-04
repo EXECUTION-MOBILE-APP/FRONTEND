@@ -14,7 +14,8 @@ export default function HeaderBell() {
   const load = useCallback(() => {
     NotificationsAPI.list()
       .then((d) => {
-        const list = Array.isArray(d) ? d : (d?.notifications || []);
+        if (d && typeof d.unread === 'number') { setUnread(d.unread); return; }
+        const list = Array.isArray(d) ? d : (d?.items || d?.notifications || []);
         setUnread(list.filter((n) => !n.read).length);
       })
       .catch(() => {});

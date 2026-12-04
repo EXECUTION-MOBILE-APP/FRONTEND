@@ -1,12 +1,14 @@
 // Add a Team Member / Login (Execution Head). Creates the user and shows the generated
 // credentials once so the Head can share them. Same /users API as the web portal.
 import React, { useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, ScrollView, Alert, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { UsersAPI } from '../api/endpoints';
 import { Card, Button, Field, Input, Chips, colors } from '../components/ui';
 
 export default function NewTeamMemberScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [employeeId, setEmployeeId] = useState('');
@@ -57,7 +59,7 @@ export default function NewTeamMemberScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Full name" required><Input value={name} onChangeText={setName} placeholder="e.g. Mugesh Kumar" /></Field>
           <Field label="Username" required hint="Letters, numbers, dot, dash, underscore or email"><Input value={username} onChangeText={setUsername} placeholder="e.g. mugesh" autoCapitalize="none" /></Field>

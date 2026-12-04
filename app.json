@@ -12,7 +12,9 @@
       "resizeMode": "contain",
       "backgroundColor": "#1e1b4b"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.tescostructures.execution",
@@ -25,10 +27,17 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1e1b4b"
       },
-      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "extra": {
-      "apiUrl": "https://backend-d1by.onrender.com"
+      "apiUrl": "https://backend-d1by.onrender.com",
+      "eas": {
+        "projectId": "87572abf-1ca3-48dd-a620-28f31ac6ad03"
+      }
     }
   }
 }

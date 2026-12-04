@@ -1,6 +1,7 @@
 // Assign new site (Execution Head) — Figma layout. Creates a project and assigns an engineer
 // through the existing /projects create API (same as the web "Assign site"). No new workflow.
 import React, { useEffect, useState } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { ProjectsAPI, UsersAPI } from '../api/endpoints';
 import { Card, Button, Field, Input, Chips, colors } from '../components/ui';
@@ -9,6 +10,7 @@ import { radius } from '../theme';
 const PROJECT_TYPES = ['PEB', 'Mangalore Tile Roofing', 'Glass Roofing', 'Tensile', 'Residential', 'Other'];
 
 export default function AssignSiteScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [projectType, setProjectType] = useState('PEB');
   const [client, setClient] = useState('');
@@ -40,7 +42,7 @@ export default function AssignSiteScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Project name" required><Input value={name} onChangeText={setName} placeholder="Enter project name" /></Field>
           <Field label="Project type"><Chips options={PROJECT_TYPES} value={projectType} onToggle={setProjectType} /></Field>

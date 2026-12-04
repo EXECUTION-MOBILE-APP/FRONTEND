@@ -1,5 +1,6 @@
 // Share a Work Schedule with a team member (Execution Head). Mirrors the web share form.
 import React, { useMemo, useState, useEffect } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useApi } from '../hooks';
 import { ProjectsAPI, WorkScheduleAPI, UsersAPI } from '../api/endpoints';
@@ -7,6 +8,7 @@ import { Card, Button, Field, Input, Loader, colors } from '../components/ui';
 import { radius } from '../theme';
 
 export default function NewWorkScheduleScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { data: projects, loading } = useApi(() => ProjectsAPI.list(), []);
   const [members, setMembers] = useState([]);
   useEffect(() => { UsersAPI.list().then((u) => setMembers((Array.isArray(u) ? u : (u?.users || [])).filter((m) => m.role === 'engineer' && m.active !== false))).catch(() => {}); }, []);
@@ -38,7 +40,7 @@ export default function NewWorkScheduleScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 + insets.bottom }}>
         <Card>
           <Field label="Project" required>
             <View style={styles.pickWrap}>
